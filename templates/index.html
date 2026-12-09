@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParkControl | Sistema de estacionamiento</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">P</div>
+      <p class="eyebrow">PARKCONTROL</p>
+      <h1>Control de estacionamientos</h1>
+      <p class="muted">Inicia sesión para administrar el estacionamiento.</p>
+      <form id="loginForm">
+        <label for="username">Usuario</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn primary full" type="submit">Ingresar</button>
+        <p id="loginError" class="form-error" role="alert"></p>
+      </form>
+    </section>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark small">P</span><div><strong>ParkControl</strong><small>Panel de gestión</small></div></div>
+      <nav id="mainNav">
+        <button class="nav-link active" data-section="inicio"> <span>Resumen</span></button>
+        <button class="nav-link" data-section="vehiculos"> <span>Vehículos</span></button>
+        <button class="nav-link" data-section="espacios"> <span>Espacios</span></button>
+        <button class="nav-link" data-section="tarifas"> <span>Tarifas</span></button>
+        <button class="nav-link" data-section="ingreso"> <span>Registrar ingreso</span></button>
+        <button class="nav-link" data-section="activos"> <span>Vehículos dentro</span></button>
+        <button class="nav-link admin-only" data-section="reportes"> <span>Reportes</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Sistema conectado</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">GESTIÓN</p><h2 id="pageTitle">Resumen general</h2></div>
+        <div class="user-area"><div class="avatar" id="userAvatar">U</div><div><strong id="currentUser">Usuario</strong><small id="currentRole">OPERADOR</small></div><button id="logoutBtn" class="btn ghost">Salir</button></div>
+      </header>
+
+      <div id="notice" class="notice hidden" role="status"></div>
+
+      <section id="section-inicio" class="page-section">
+        <div class="welcome-row"><div><h3>Estado del estacionamiento</h3><p class="muted">Indicadores actualizados desde la base de datos.</p></div><button class="btn secondary" id="refreshDashboard">↻ Actualizar</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Vehículos registrados</span><strong id="statVehicles">—</strong><span class="stat-icon">▣</span></article>
+          <article class="stat-card"><span class="stat-label">Espacios totales</span><strong id="statSpaces">—</strong><span class="stat-icon">▤</span></article>
+          <article class="stat-card"><span class="stat-label">Espacios disponibles</span><strong id="statAvailable">—</strong><span class="stat-icon">✓</span></article>
+          <article class="stat-card"><span class="stat-label">Vehículos dentro</span><strong id="statActive">—</strong><span class="stat-icon">◷</span></article>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><h3>Vehículos actualmente dentro</h3><p class="muted">Últimos registros activos.</p></div><button class="btn text-btn" data-go="activos">Ver todos →</button></div><div id="dashboardActive" class="table-wrap"></div></div>
+      </section>
+
+      <section id="section-vehiculos" class="page-section hidden">
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Registrar vehículo</h3><p class="muted">Registra los datos del vehículo y su propietario.</p></div></div>
+          <form id="vehicleForm" class="form-grid">
+            <div><label>Placa</label><input name="placa" required maxlength="20" placeholder="Ej. 1234ABC"></div>
+            <div><label>Tipo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
+            <div><label>Marca</label><input name="marca" required></div>
+            <div><label>Modelo</label><input name="modelo" required></div>
+            <div><label>CI del propietario</label><input name="ci_propietario" required></div>
+            <div class="form-action"><button class="btn primary" type="submit">Guardar vehículo</button></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-heading"><h3>Vehículos registrados</h3><button class="btn secondary" id="reloadVehicles">Actualizar</button></div><div id="vehiclesTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="section-espacios" class="page-section hidden">
+        <div class="panel admin-only">
+          <div class="panel-heading"><div><h3>Registrar espacio</h3><p class="muted">Solo el administrador puede crear espacios.</p></div></div>
+          <form id="spaceForm" class="form-grid">
+            <div><label>Código</label><input name="codigo" required placeholder="A-01"></div>
+            <div><label>Zona</label><input name="zona" required placeholder="Planta baja"></div>
+            <div><label>Tipo de vehículo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
+            <div><label>Estado inicial</label><select name="estado" required><option value="DISPONIBLE">Disponible</option><option value="OCUPADO">Ocupado</option></select></div>
+            <div class="form-action"><button class="btn primary" type="submit">Guardar espacio</button></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-heading"><h3>Espacios del estacionamiento</h3><button class="btn secondary" id="reloadSpaces">Actualizar</button></div><div id="spacesTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="section-tarifas" class="page-section hidden">
+        <div class="panel admin-only">
+          <div class="panel-heading"><div><h3>Registrar tarifa</h3><p class="muted">Define los precios aplicables por tipo de vehículo.</p></div></div>
+          <form id="tariffForm" class="form-grid">
+            <div><label>Tipo de vehículo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
+            <div><label>Precio por hora (Bs)</label><input name="precio_hora" type="number" min="0.01" step="0.01" required></div>
+            <div><label>Precio máximo por día (Bs)</label><input name="precio_dia_max" type="number" min="0" step="0.01" placeholder="Opcional"></div>
+            <div><label>Estado</label><select name="estado" required><option value="VIGENTE">Vigente</option><option value="NO_VIGENTE">No vigente</option></select></div>
+            <div class="form-action"><button class="btn primary" type="submit">Guardar tarifa</button></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-heading"><h3>Tarifas registradas</h3><button class="btn secondary" id="reloadTariffs">Actualizar</button></div><div id="tariffsTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="section-ingreso" class="page-section hidden">
+        <div class="panel narrow-panel"><div class="panel-heading"><div><h3>Registrar ingreso</h3><p class="muted">El sistema asignará automáticamente un espacio disponible compatible con el vehículo.</p></div></div>
+          <form id="entryForm"><label>ID del vehículo</label><input name="id_vehiculo" type="number" min="1" required placeholder="Código numérico del vehículo"><button class="btn primary" type="submit">Registrar ingreso</button></form>
+        </div>
+      </section>
+
+      <section id="section-activos" class="page-section hidden">
+        <div class="panel"><div class="panel-heading"><div><h3>Vehículos dentro</h3><p class="muted">Registra la salida para calcular el importe automáticamente.</p></div><button class="btn secondary" id="reloadActive">Actualizar</button></div><div id="activeTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="section-reportes" class="page-section hidden">
+        <div class="panel"><div class="panel-heading"><div><h3>Reporte de ingresos</h3><p class="muted">Consulta los vehículos que salieron y los importes cobrados en un periodo.</p></div></div>
+          <form id="reportForm" class="form-grid report-form"><div><label>Desde</label><input type="date" name="desde" required></div><div><label>Hasta</label><input type="date" name="hasta" required></div><div class="form-action"><button class="btn primary" type="submit">Generar reporte</button></div></form>
+          <div id="reportSummary" class="report-summary hidden"></div><div id="reportTable" class="table-wrap"></div>
+        </div>
+      </section>
+      <footer>ParkControl · Sistema de Control de Estacionamientos</footer>
+    </main>
+  </div>
+  <script src="../static/js/app.js"></script>
+</body>
+</html>
