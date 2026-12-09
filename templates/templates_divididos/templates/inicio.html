@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Estacionamiento{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Resumen General</h2>
+  <div class="kpi-row">
+    <div class="kpi">
+      <span>Vehículos Dentro</span>
+      <strong id="kpiActivos">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Espacios Disponibles</span>
+      <strong id="kpiDisponibles">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Total Espacios</span>
+      <strong id="kpiTotalEspacios">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Vehículos Registrados</span>
+      <strong id="kpiVehiculos">0</strong>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Accesos Rápidos</h2>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/registros" class="btn btn-outline">Ingresos y Salidas</a>
+    <a href="/vehiculos" class="btn btn-outline">Gestionar Vehículos</a>
+    <a href="/espacios" class="btn btn-outline">Ver Espacios</a>
+    <a href="/tarifas" class="btn btn-outline">Ver Tarifas</a>
+    <a href="/reportes" class="btn btn-outline admin-only">Ver Reportes</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function cargarResumen() {
+    if (!state.token) return;
+    try {
+      const [activos, disponibles, espacios, vehiculos] = await Promise.all([
+        apiFetch('/api/registros/activos'),
+        apiFetch('/api/espacios/disponibles'),
+        apiFetch('/api/espacios'),
+        apiFetch('/api/vehiculos')
+      ]);
+      document.getElementById('kpiActivos').textContent = activos.length;
+      document.getElementById('kpiDisponibles').textContent = disponibles.length;
+      document.getElementById('kpiTotalEspacios').textContent = espacios.length;
+      document.getElementById('kpiVehiculos').textContent = vehiculos.length;
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  }
+  cargarResumen();
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes - Estacionamiento{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Reporte de Ingresos por Fecha</h2>
+  <form id="reporteForm" class="inline-filters">
+    <div class="form-group">
+      <label for="repDesde">Desde</label>
+      <input type="date" id="repDesde" required />
+    </div>
+    <div class="form-group">
+      <label for="repHasta">Hasta</label>
+      <input type="date" id="repHasta" required />
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Consultar</button>
+  </form>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <span>Total Vehículos</span>
+      <strong id="kpiVehiculos">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Recaudación Total</span>
+      <strong id="kpiTotal">0.00</strong>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Vehículos Atendidos</th>
+          <th>Total Cobrado</th>
+        </tr>
+      </thead>
+      <tbody id="reportesBody"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  if (state.token && state.rol !== 'ADMIN') {
+    window.location.href = '/';
+  }
+
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('repDesde').value = hoy;
+  document.getElementById('repHasta').value = hoy;
+
+  document.getElementById('reporteForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const desde = document.getElementById('repDesde').value;
+      const hasta = document.getElementById('repHasta').value;
+      const filas = await apiFetch(`/api/reportes?desde=${desde}&hasta=${hasta}`);
+
+      let sumVeh = 0;
+      let sumTot = 0;
+      const tbody = document.getElementById('reportesBody');
+      tbody.innerHTML = filas.map(f => {
+        sumVeh += Number(f.vehiculos);
+        sumTot += Number(f.total);
+        return `
+          <tr>
+            <td>${f.fecha}</td>
+            <td>${f.vehiculos}</td>
+            <td>${Number(f.total).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="3">No hay registros finalizados en ese rango</td></tr>';
+
+      document.getElementById('kpiVehiculos').textContent = sumVeh;
+      document.getElementById('kpiTotal').textContent = sumTot.toFixed(2);
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  });
+</script>
+{% endblock %}

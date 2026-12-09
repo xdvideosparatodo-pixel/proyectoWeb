@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Espacios - Estacionamiento{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card admin-only">
+    <h2>Registrar Espacio</h2>
+    <form id="espacioForm">
+      <div class="form-group">
+        <label for="espCodigo">Código</label>
+        <input type="text" id="espCodigo" placeholder="Ej: A-01" required />
+      </div>
+      <div class="form-group">
+        <label for="espZona">Zona</label>
+        <input type="text" id="espZona" placeholder="Ej: Planta Baja" required />
+      </div>
+      <div class="form-group">
+        <label for="espTipo">Tipo</label>
+        <input type="text" id="espTipo" list="tiposVehiculo" placeholder="AUTO, MOTO..." required />
+        <datalist id="tiposVehiculo">
+          <option value="AUTO"></option>
+          <option value="MOTO"></option>
+          <option value="CAMIONETA"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="espEstado">Estado</label>
+        <select id="espEstado">
+          <option value="DISPONIBLE">DISPONIBLE</option>
+          <option value="OCUPADO">OCUPADO</option>
+          <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Guardar Espacio</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>
+      Espacios
+      <span style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="cargarEspacios(false)">Todos</button>
+        <button class="btn btn-outline btn-sm" onclick="cargarEspacios(true)">Solo Disponibles</button>
+      </span>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Zona</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="espaciosBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function cargarEspacios(soloDisponibles = false) {
+    try {
+      const url = soloDisponibles ? '/api/espacios/disponibles' : '/api/espacios';
+      const lista = await apiFetch(url);
+      const tbody = document.getElementById('espaciosBody');
+      tbody.innerHTML = lista.map(e => {
+        const cls = e.estado === 'DISPONIBLE' ? 'badge-ok' : (e.estado === 'OCUPADO' ? 'badge-busy' : 'badge-warn');
+        return `
+          <tr>
+            <td><strong>${e.codigo}</strong></td>
+            <td>${e.zona}</td>
+            <td>${e.tipo}</td>
+            <td><span class="badge ${cls}">${e.estado}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4">Sin espacios</td></tr>';
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  }
+
+  document.getElementById('espacioForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiFetch('/api/espacios', {
+        method: 'POST',
+        body: JSON.stringify({
+          codigo: document.getElementById('espCodigo').value.trim().toUpperCase(),
+          zona: document.getElementById('espZona').value.trim(),
+          tipo: document.getElementById('espTipo').value.trim().toUpperCase(),
+          estado: document.getElementById('espEstado').value
+        })
+      });
+      showGlobalAlert(res.mensaje);
+      e.target.reset();
+      cargarEspacios(false);
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  });
+
+  if (state.token) cargarEspacios(false);
+</script>
+{% endblock %}

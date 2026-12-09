@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Tarifas - Estacionamiento{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card admin-only">
+    <h2>Registrar Tarifa</h2>
+    <form id="tarifaForm">
+      <div class="form-group">
+        <label for="tarTipo">Tipo de Vehículo</label>
+        <input type="text" id="tarTipo" list="tiposVehiculo" placeholder="AUTO, MOTO..." required />
+        <datalist id="tiposVehiculo">
+          <option value="AUTO"></option>
+          <option value="MOTO"></option>
+          <option value="CAMIONETA"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="tarHora">Precio por Hora</label>
+        <input type="number" step="0.01" id="tarHora" required />
+      </div>
+      <div class="form-group">
+        <label for="tarDia">Precio Máximo por Día (opcional)</label>
+        <input type="number" step="0.01" id="tarDia" />
+      </div>
+      <div class="form-group">
+        <label for="tarEstado">Estado</label>
+        <select id="tarEstado">
+          <option value="VIGENTE">VIGENTE</option>
+          <option value="INACTIVA">INACTIVA</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Guardar Tarifa</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Tarifas Registradas</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Precio / Hora</th>
+            <th>Máx / Día</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tarifasBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function cargarTarifas() {
+    try {
+      const lista = await apiFetch('/api/tarifas');
+      const tbody = document.getElementById('tarifasBody');
+      tbody.innerHTML = lista.map(t => `
+        <tr>
+          <td><strong>${t.tipo}</strong></td>
+          <td>${Number(t.precio_hora).toFixed(2)}</td>
+          <td>${t.precio_dia_max !== null ? Number(t.precio_dia_max).toFixed(2) : '-'}</td>
+          <td><span class="badge ${t.estado === 'VIGENTE' ? 'badge-ok' : 'badge-warn'}">${t.estado}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Sin tarifas</td></tr>';
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  }
+
+  document.getElementById('tarifaForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const diaVal = document.getElementById('tarDia').value;
+      const res = await apiFetch('/api/tarifas', {
+        method: 'POST',
+        body: JSON.stringify({
+          tipo: document.getElementById('tarTipo').value.trim().toUpperCase(),
+          precio_hora: parseFloat(document.getElementById('tarHora').value),
+          precio_dia_max: diaVal ? parseFloat(diaVal) : null,
+          estado: document.getElementById('tarEstado').value
+        })
+      });
+      showGlobalAlert(res.mensaje);
+      e.target.reset();
+      cargarTarifas();
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  });
+
+  if (state.token) cargarTarifas();
+</script>
+{% endblock %}

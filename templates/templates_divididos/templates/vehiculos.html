@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Vehículos - Estacionamiento{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h2>Registrar Vehículo</h2>
+    <form id="vehiculoForm">
+      <div class="form-group">
+        <label for="vehPlaca">Placa</label>
+        <input type="text" id="vehPlaca" placeholder="Ej: 1234ABC" required />
+      </div>
+      <div class="form-group">
+        <label for="vehTipo">Tipo</label>
+        <input type="text" id="vehTipo" list="tiposVehiculo" placeholder="AUTO, MOTO, CAMIONETA..." required />
+        <datalist id="tiposVehiculo">
+          <option value="AUTO"></option>
+          <option value="MOTO"></option>
+          <option value="CAMIONETA"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="vehMarca">Marca</label>
+        <input type="text" id="vehMarca" required />
+      </div>
+      <div class="form-group">
+        <label for="vehModelo">Modelo</label>
+        <input type="text" id="vehModelo" required />
+      </div>
+      <div class="form-group">
+        <label for="vehCi">CI Propietario</label>
+        <input type="text" id="vehCi" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Guardar Vehículo</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Lista de Vehículos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Placa</th>
+            <th>Tipo</th>
+            <th>Marca / Modelo</th>
+            <th>CI Propietario</th>
+          </tr>
+        </thead>
+        <tbody id="vehiculosBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function cargarVehiculos() {
+    try {
+      const lista = await apiFetch('/api/vehiculos');
+      const tbody = document.getElementById('vehiculosBody');
+      tbody.innerHTML = lista.map(v => `
+        <tr>
+          <td>${v.id_vehiculo}</td>
+          <td><strong>${v.placa}</strong></td>
+          <td>${v.tipo}</td>
+          <td>${v.marca} ${v.modelo}</td>
+          <td>${v.ci_propietario}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">Sin vehículos registrados</td></tr>';
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  }
+
+  document.getElementById('vehiculoForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiFetch('/api/vehiculos', {
+        method: 'POST',
+        body: JSON.stringify({
+          placa: document.getElementById('vehPlaca').value.trim().toUpperCase(),
+          tipo: document.getElementById('vehTipo').value.trim().toUpperCase(),
+          marca: document.getElementById('vehMarca').value.trim(),
+          modelo: document.getElementById('vehModelo').value.trim(),
+          ci_propietario: document.getElementById('vehCi').value.trim()
+        })
+      });
+      showGlobalAlert(res.mensaje);
+      e.target.reset();
+      cargarVehiculos();
+    } catch (err) {
+      showGlobalAlert(err.message, true);
+    }
+  });
+
+  if (state.token) cargarVehiculos();
+</script>
+{% endblock %}
