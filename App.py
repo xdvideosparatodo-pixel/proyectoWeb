@@ -23,7 +23,9 @@ app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=8)
 mysql = MySQL(app)
 jwt = JWTManager(app)
  
- 
+@app.route('/')
+def inicio():
+    return render_template('index.html')
 @app.route('/api/login', methods=['POST'])
 def login():
     data = request.get_json()
