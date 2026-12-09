@@ -1,125 +1,950 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ParkControl | Sistema de estacionamiento</title>
-  <link rel="stylesheet" href="../static/css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Estacionamiento</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Login */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-card h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* App Layout */
+    .hidden {
+      display: none !important;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-busy {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f9fafb;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .alert-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert-err {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .kpi span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kpi strong {
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .inline-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .inline-filters .form-group {
+      margin-bottom: 0;
+      min-width: 160px;
+    }
+  </style>
 </head>
 <body>
-  <div id="loginView" class="login-shell">
-    <section class="login-card">
-      <div class="brand-mark">P</div>
-      <p class="eyebrow">PARKCONTROL</p>
-      <h1>Control de estacionamientos</h1>
-      <p class="muted">Inicia sesión para administrar el estacionamiento.</p>
+
+  <!-- VISTA LOGIN -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>Control de Estacionamiento</h1>
+      <p>Inicia sesión para continuar</p>
+      <div id="loginAlert" class="alert alert-err hidden"></div>
       <form id="loginForm">
-        <label for="username">Usuario</label>
-        <input id="username" name="username" autocomplete="username" required>
-        <label for="password">Contraseña</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button class="btn primary full" type="submit">Ingresar</button>
-        <p id="loginError" class="form-error" role="alert"></p>
+        <div class="form-group">
+          <label for="loginUser">Usuario</label>
+          <input type="text" id="loginUser" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
       </form>
-    </section>
-  </div>
+    </div>
+  </section>
 
-  <div id="appView" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="sidebar-brand"><span class="brand-mark small">P</span><div><strong>ParkControl</strong><small>Panel de gestión</small></div></div>
-      <nav id="mainNav">
-        <button class="nav-link active" data-section="inicio"> <span>Resumen</span></button>
-        <button class="nav-link" data-section="vehiculos"> <span>Vehículos</span></button>
-        <button class="nav-link" data-section="espacios"> <span>Espacios</span></button>
-        <button class="nav-link" data-section="tarifas"> <span>Tarifas</span></button>
-        <button class="nav-link" data-section="ingreso"> <span>Registrar ingreso</span></button>
-        <button class="nav-link" data-section="activos"> <span>Vehículos dentro</span></button>
-        <button class="nav-link admin-only" data-section="reportes"> <span>Reportes</span></button>
-      </nav>
-      <div class="sidebar-bottom"><span class="status-dot"></span> Sistema conectado</div>
-    </aside>
+  <!-- VISTA PRINCIPAL -->
+  <section id="appView" class="hidden">
+    <header>
+      <div class="brand">Estacionamiento</div>
+      <div class="user-info">
+        <span id="userLabel"></span>
+        <span id="roleBadge" class="badge"></span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Cerrar sesión</button>
+      </div>
+    </header>
 
-    <main class="main-content">
-      <header class="topbar">
-        <div><p class="eyebrow">GESTIÓN</p><h2 id="pageTitle">Resumen general</h2></div>
-        <div class="user-area"><div class="avatar" id="userAvatar">U</div><div><strong id="currentUser">Usuario</strong><small id="currentRole">OPERADOR</small></div><button id="logoutBtn" class="btn ghost">Salir</button></div>
-      </header>
+    <nav>
+      <button class="tab-btn active" data-tab="registros">Ingresos y Salidas</button>
+      <button class="tab-btn" data-tab="vehiculos">Vehículos</button>
+      <button class="tab-btn" data-tab="espacios">Espacios</button>
+      <button class="tab-btn" data-tab="tarifas">Tarifas</button>
+      <button class="tab-btn admin-only" data-tab="reportes">Reportes</button>
+    </nav>
 
-      <div id="notice" class="notice hidden" role="status"></div>
+    <main>
+      <div id="globalAlert" class="alert hidden"></div>
 
-      <section id="section-inicio" class="page-section">
-        <div class="welcome-row"><div><h3>Estado del estacionamiento</h3><p class="muted">Indicadores actualizados desde la base de datos.</p></div><button class="btn secondary" id="refreshDashboard">↻ Actualizar</button></div>
-        <div class="stats-grid">
-          <article class="stat-card"><span class="stat-label">Vehículos registrados</span><strong id="statVehicles">—</strong><span class="stat-icon">▣</span></article>
-          <article class="stat-card"><span class="stat-label">Espacios totales</span><strong id="statSpaces">—</strong><span class="stat-icon">▤</span></article>
-          <article class="stat-card"><span class="stat-label">Espacios disponibles</span><strong id="statAvailable">—</strong><span class="stat-icon">✓</span></article>
-          <article class="stat-card"><span class="stat-label">Vehículos dentro</span><strong id="statActive">—</strong><span class="stat-icon">◷</span></article>
+      <!-- TAB: INGRESOS Y SALIDAS -->
+      <div id="tab-registros" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Registrar Ingreso</h2>
+            <form id="ingresoForm">
+              <div class="form-group">
+                <label for="ingresoVehiculo">Vehículo (Placa)</label>
+                <select id="ingresoVehiculo" required></select>
+              </div>
+              <button type="submit" class="btn btn-primary">Registrar Ingreso</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>
+              Vehículos Dentro (Activos)
+              <button class="btn btn-outline btn-sm" onclick="cargarActivos()">Actualizar</button>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Placa</th>
+                    <th>Tipo</th>
+                    <th>Espacio</th>
+                    <th>Fecha Ingreso</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="activosBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <div class="panel"><div class="panel-heading"><div><h3>Vehículos actualmente dentro</h3><p class="muted">Últimos registros activos.</p></div><button class="btn text-btn" data-go="activos">Ver todos →</button></div><div id="dashboardActive" class="table-wrap"></div></div>
-      </section>
+      </div>
 
-      <section id="section-vehiculos" class="page-section hidden">
-        <div class="panel">
-          <div class="panel-heading"><div><h3>Registrar vehículo</h3><p class="muted">Registra los datos del vehículo y su propietario.</p></div></div>
-          <form id="vehicleForm" class="form-grid">
-            <div><label>Placa</label><input name="placa" required maxlength="20" placeholder="Ej. 1234ABC"></div>
-            <div><label>Tipo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
-            <div><label>Marca</label><input name="marca" required></div>
-            <div><label>Modelo</label><input name="modelo" required></div>
-            <div><label>CI del propietario</label><input name="ci_propietario" required></div>
-            <div class="form-action"><button class="btn primary" type="submit">Guardar vehículo</button></div>
+      <!-- TAB: VEHÍCULOS -->
+      <div id="tab-vehiculos" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Registrar Vehículo</h2>
+            <form id="vehiculoForm">
+              <div class="form-group">
+                <label for="vehPlaca">Placa</label>
+                <input type="text" id="vehPlaca" placeholder="Ej: 1234ABC" required />
+              </div>
+              <div class="form-group">
+                <label for="vehTipo">Tipo</label>
+                <input type="text" id="vehTipo" list="tiposVehiculo" placeholder="AUTO, MOTO, CAMIONETA..." required />
+                <datalist id="tiposVehiculo">
+                  <option value="AUTO"></option>
+                  <option value="MOTO"></option>
+                  <option value="CAMIONETA"></option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label for="vehMarca">Marca</label>
+                <input type="text" id="vehMarca" required />
+              </div>
+              <div class="form-group">
+                <label for="vehModelo">Modelo</label>
+                <input type="text" id="vehModelo" required />
+              </div>
+              <div class="form-group">
+                <label for="vehCi">CI Propietario</label>
+                <input type="text" id="vehCi" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Vehículo</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Lista de Vehículos</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Placa</th>
+                    <th>Tipo</th>
+                    <th>Marca / Modelo</th>
+                    <th>CI Propietario</th>
+                  </tr>
+                </thead>
+                <tbody id="vehiculosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: ESPACIOS -->
+      <div id="tab-espacios" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="card admin-only">
+            <h2>Registrar Espacio</h2>
+            <form id="espacioForm">
+              <div class="form-group">
+                <label for="espCodigo">Código</label>
+                <input type="text" id="espCodigo" placeholder="Ej: A-01" required />
+              </div>
+              <div class="form-group">
+                <label for="espZona">Zona</label>
+                <input type="text" id="espZona" placeholder="Ej: Planta Baja" required />
+              </div>
+              <div class="form-group">
+                <label for="espTipo">Tipo</label>
+                <input type="text" id="espTipo" list="tiposVehiculo" placeholder="AUTO, MOTO..." required />
+              </div>
+              <div class="form-group">
+                <label for="espEstado">Estado</label>
+                <select id="espEstado">
+                  <option value="DISPONIBLE">DISPONIBLE</option>
+                  <option value="OCUPADO">OCUPADO</option>
+                  <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Espacio</button>
+            </form>
+          </div>
+
+          <div class="card" id="espaciosListCard">
+            <h2>
+              Espacios
+              <span style="display:flex; gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="cargarEspacios(false)">Todos</button>
+                <button class="btn btn-outline btn-sm" onclick="cargarEspacios(true)">Solo Disponibles</button>
+              </span>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Zona</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="espaciosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: TARIFAS -->
+      <div id="tab-tarifas" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="card admin-only">
+            <h2>Registrar Tarifa</h2>
+            <form id="tarifaForm">
+              <div class="form-group">
+                <label for="tarTipo">Tipo de Vehículo</label>
+                <input type="text" id="tarTipo" list="tiposVehiculo" placeholder="AUTO, MOTO..." required />
+              </div>
+              <div class="form-group">
+                <label for="tarHora">Precio por Hora</label>
+                <input type="number" step="0.01" id="tarHora" required />
+              </div>
+              <div class="form-group">
+                <label for="tarDia">Precio Máximo por Día (opcional)</label>
+                <input type="number" step="0.01" id="tarDia" />
+              </div>
+              <div class="form-group">
+                <label for="tarEstado">Estado</label>
+                <select id="tarEstado">
+                  <option value="VIGENTE">VIGENTE</option>
+                  <option value="INACTIVA">INACTIVA</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Tarifa</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Tarifas Registradas</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Precio / Hora</th>
+                    <th>Máx / Día</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tarifasBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: REPORTES (ADMIN) -->
+      <div id="tab-reportes" class="tab-content hidden">
+        <div class="card">
+          <h2>Reporte de Ingresos por Fecha</h2>
+          <form id="reporteForm" class="inline-filters">
+            <div class="form-group">
+              <label for="repDesde">Desde</label>
+              <input type="date" id="repDesde" required />
+            </div>
+            <div class="form-group">
+              <label for="repHasta">Hasta</label>
+              <input type="date" id="repHasta" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Consultar</button>
           </form>
-        </div>
-        <div class="panel"><div class="panel-heading"><h3>Vehículos registrados</h3><button class="btn secondary" id="reloadVehicles">Actualizar</button></div><div id="vehiclesTable" class="table-wrap"></div></div>
-      </section>
 
-      <section id="section-espacios" class="page-section hidden">
-        <div class="panel admin-only">
-          <div class="panel-heading"><div><h3>Registrar espacio</h3><p class="muted">Solo el administrador puede crear espacios.</p></div></div>
-          <form id="spaceForm" class="form-grid">
-            <div><label>Código</label><input name="codigo" required placeholder="A-01"></div>
-            <div><label>Zona</label><input name="zona" required placeholder="Planta baja"></div>
-            <div><label>Tipo de vehículo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
-            <div><label>Estado inicial</label><select name="estado" required><option value="DISPONIBLE">Disponible</option><option value="OCUPADO">Ocupado</option></select></div>
-            <div class="form-action"><button class="btn primary" type="submit">Guardar espacio</button></div>
-          </form>
-        </div>
-        <div class="panel"><div class="panel-heading"><h3>Espacios del estacionamiento</h3><button class="btn secondary" id="reloadSpaces">Actualizar</button></div><div id="spacesTable" class="table-wrap"></div></div>
-      </section>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span>Total Vehículos</span>
+              <strong id="kpiVehiculos">0</strong>
+            </div>
+            <div class="kpi">
+              <span>Recaudación Total</span>
+              <strong id="kpiTotal">0.00</strong>
+            </div>
+          </div>
 
-      <section id="section-tarifas" class="page-section hidden">
-        <div class="panel admin-only">
-          <div class="panel-heading"><div><h3>Registrar tarifa</h3><p class="muted">Define los precios aplicables por tipo de vehículo.</p></div></div>
-          <form id="tariffForm" class="form-grid">
-            <div><label>Tipo de vehículo</label><select name="tipo" required><option value="">Seleccionar</option><option value="AUTO">Auto</option><option value="MOTO">Moto</option><option value="CAMIONETA">Camioneta</option><option value="OTRO">Otro</option></select></div>
-            <div><label>Precio por hora (Bs)</label><input name="precio_hora" type="number" min="0.01" step="0.01" required></div>
-            <div><label>Precio máximo por día (Bs)</label><input name="precio_dia_max" type="number" min="0" step="0.01" placeholder="Opcional"></div>
-            <div><label>Estado</label><select name="estado" required><option value="VIGENTE">Vigente</option><option value="NO_VIGENTE">No vigente</option></select></div>
-            <div class="form-action"><button class="btn primary" type="submit">Guardar tarifa</button></div>
-          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Vehículos Atendidos</th>
+                  <th>Total Cobrado</th>
+                </tr>
+              </thead>
+              <tbody id="reportesBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="panel"><div class="panel-heading"><h3>Tarifas registradas</h3><button class="btn secondary" id="reloadTariffs">Actualizar</button></div><div id="tariffsTable" class="table-wrap"></div></div>
-      </section>
-
-      <section id="section-ingreso" class="page-section hidden">
-        <div class="panel narrow-panel"><div class="panel-heading"><div><h3>Registrar ingreso</h3><p class="muted">El sistema asignará automáticamente un espacio disponible compatible con el vehículo.</p></div></div>
-          <form id="entryForm"><label>ID del vehículo</label><input name="id_vehiculo" type="number" min="1" required placeholder="Código numérico del vehículo"><button class="btn primary" type="submit">Registrar ingreso</button></form>
-        </div>
-      </section>
-
-      <section id="section-activos" class="page-section hidden">
-        <div class="panel"><div class="panel-heading"><div><h3>Vehículos dentro</h3><p class="muted">Registra la salida para calcular el importe automáticamente.</p></div><button class="btn secondary" id="reloadActive">Actualizar</button></div><div id="activeTable" class="table-wrap"></div></div>
-      </section>
-
-      <section id="section-reportes" class="page-section hidden">
-        <div class="panel"><div class="panel-heading"><div><h3>Reporte de ingresos</h3><p class="muted">Consulta los vehículos que salieron y los importes cobrados en un periodo.</p></div></div>
-          <form id="reportForm" class="form-grid report-form"><div><label>Desde</label><input type="date" name="desde" required></div><div><label>Hasta</label><input type="date" name="hasta" required></div><div class="form-action"><button class="btn primary" type="submit">Generar reporte</button></div></form>
-          <div id="reportSummary" class="report-summary hidden"></div><div id="reportTable" class="table-wrap"></div>
-        </div>
-      </section>
-      <footer>ParkControl · Sistema de Control de Estacionamientos</footer>
+      </div>
     </main>
-  </div>
-  <script src="../static/js/app.js"></script>
+  </section>
+
+  <script>
+    const state = {
+      token: localStorage.getItem('token') || null,
+      rol: localStorage.getItem('rol') || null,
+      username: localStorage.getItem('username') || null
+    };
+
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const loginAlert = document.getElementById('loginAlert');
+    const globalAlert = document.getElementById('globalAlert');
+
+    function showGlobalAlert(msg, isError = false) {
+      globalAlert.textContent = msg;
+      globalAlert.className = 'alert ' + (isError ? 'alert-err' : 'alert-ok');
+      setTimeout(() => globalAlert.classList.add('hidden'), 4500);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (state.token) {
+        headers['Authorization'] = 'Bearer ' + state.token;
+      }
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401 && state.token) {
+        cerrarSesion();
+        throw new Error('Sesión expirada. Vuelve a iniciar sesión.');
+      }
+      if (!res.ok) {
+        throw new Error(data.error || 'Error en la solicitud');
+      }
+      return data;
+    }
+
+    function actualizarUI() {
+      if (!state.token) {
+        loginView.classList.remove('hidden');
+        appView.classList.add('hidden');
+        return;
+      }
+      loginView.classList.add('hidden');
+      appView.classList.remove('hidden');
+
+      document.getElementById('userLabel').textContent = state.username;
+      document.getElementById('roleBadge').textContent = state.rol;
+
+      const isAdmin = state.rol === 'ADMIN';
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('repDesde').value = hoy;
+      document.getElementById('repHasta').value = hoy;
+
+      cargarTodo();
+    }
+
+    function cerrarSesion() {
+      state.token = null;
+      state.rol = null;
+      state.username = null;
+      localStorage.clear();
+      actualizarUI();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', cerrarSesion);
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginAlert.classList.add('hidden');
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUser').value.trim(),
+            password: document.getElementById('loginPass').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al iniciar sesión');
+
+        state.token = data.access_token;
+        state.rol = data.rol;
+        state.username = data.username;
+        localStorage.setItem('token', state.token);
+        localStorage.setItem('rol', state.rol);
+        localStorage.setItem('username', state.username);
+        actualizarUI();
+      } catch (err) {
+        loginAlert.textContent = err.message;
+        loginAlert.classList.remove('hidden');
+      }
+    });
+
+    // Navegación por pestañas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // Cargar datos
+    async function cargarTodo() {
+      await Promise.all([
+        cargarVehiculos(),
+        cargarActivos(),
+        cargarEspacios(false),
+        cargarTarifas()
+      ]);
+    }
+
+    async function cargarVehiculos() {
+      try {
+        const lista = await apiFetch('/api/vehiculos');
+        const tbody = document.getElementById('vehiculosBody');
+        const select = document.getElementById('ingresoVehiculo');
+
+        tbody.innerHTML = lista.map(v => `
+          <tr>
+            <td>${v.id_vehiculo}</td>
+            <td><strong>${v.placa}</strong></td>
+            <td>${v.tipo}</td>
+            <td>${v.marca} ${v.modelo}</td>
+            <td>${v.ci_propietario}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="5">Sin vehículos registrados</td></tr>';
+
+        select.innerHTML = lista.map(v =>
+          `<option value="${v.id_vehiculo}">${v.placa} - ${v.tipo} (${v.marca} ${v.modelo})</option>`
+        ).join('');
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    }
+
+    async function cargarActivos() {
+      try {
+        const lista = await apiFetch('/api/registros/activos');
+        const tbody = document.getElementById('activosBody');
+        tbody.innerHTML = lista.map(r => `
+          <tr>
+            <td><strong>${r.placa}</strong></td>
+            <td>${r.tipo}</td>
+            <td><span class="badge">${r.espacio}</span></td>
+            <td>${r.fecha_ingreso}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="registrarSalida(${r.id_registro})">
+                Registrar Salida
+              </button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="5">No hay vehículos estacionados</td></tr>';
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    }
+
+    async function cargarEspacios(soloDisponibles = false) {
+      try {
+        const url = soloDisponibles ? '/api/espacios/disponibles' : '/api/espacios';
+        const lista = await apiFetch(url);
+        const tbody = document.getElementById('espaciosBody');
+        tbody.innerHTML = lista.map(e => {
+          const cls = e.estado === 'DISPONIBLE' ? 'badge-ok' : (e.estado === 'OCUPADO' ? 'badge-busy' : 'badge-warn');
+          return `
+            <tr>
+              <td><strong>${e.codigo}</strong></td>
+              <td>${e.zona}</td>
+              <td>${e.tipo}</td>
+              <td><span class="badge ${cls}">${e.estado}</span></td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="4">Sin espacios</td></tr>';
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    }
+
+    async function cargarTarifas() {
+      try {
+        const lista = await apiFetch('/api/tarifas');
+        const tbody = document.getElementById('tarifasBody');
+        tbody.innerHTML = lista.map(t => `
+          <tr>
+            <td><strong>${t.tipo}</strong></td>
+            <td>${Number(t.precio_hora).toFixed(2)}</td>
+            <td>${t.precio_dia_max !== null ? Number(t.precio_dia_max).toFixed(2) : '-'}</td>
+            <td><span class="badge ${t.estado === 'VIGENTE' ? 'badge-ok' : 'badge-warn'}">${t.estado}</span></td>
+          </tr>
+        `).join('') || '<tr><td colspan="4">Sin tarifas</td></tr>';
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    }
+
+    // Formularios
+    document.getElementById('ingresoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const id_vehiculo = Number(document.getElementById('ingresoVehiculo').value);
+        const res = await apiFetch('/api/registros/ingreso', {
+          method: 'POST',
+          body: JSON.stringify({ id_vehiculo })
+        });
+        showGlobalAlert(res.mensaje);
+        cargarActivos();
+        cargarEspacios(false);
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    });
+
+    async function registrarSalida(id) {
+      try {
+        const res = await apiFetch(`/api/registros/${id}/salida`, { method: 'PATCH' });
+        showGlobalAlert(`${res.mensaje} | Horas: ${res.horas} | Total a cobrar: ${Number(res.importe).toFixed(2)}`);
+        cargarActivos();
+        cargarEspacios(false);
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    }
+
+    document.getElementById('vehiculoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/api/vehiculos', {
+          method: 'POST',
+          body: JSON.stringify({
+            placa: document.getElementById('vehPlaca').value.trim().toUpperCase(),
+            tipo: document.getElementById('vehTipo').value.trim().toUpperCase(),
+            marca: document.getElementById('vehMarca').value.trim(),
+            modelo: document.getElementById('vehModelo').value.trim(),
+            ci_propietario: document.getElementById('vehCi').value.trim()
+          })
+        });
+        showGlobalAlert(res.mensaje);
+        e.target.reset();
+        cargarVehiculos();
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    });
+
+    document.getElementById('espacioForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/api/espacios', {
+          method: 'POST',
+          body: JSON.stringify({
+            codigo: document.getElementById('espCodigo').value.trim().toUpperCase(),
+            zona: document.getElementById('espZona').value.trim(),
+            tipo: document.getElementById('espTipo').value.trim().toUpperCase(),
+            estado: document.getElementById('espEstado').value
+          })
+        });
+        showGlobalAlert(res.mensaje);
+        e.target.reset();
+        cargarEspacios(false);
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    });
+
+    document.getElementById('tarifaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const diaVal = document.getElementById('tarDia').value;
+        const res = await apiFetch('/api/tarifas', {
+          method: 'POST',
+          body: JSON.stringify({
+            tipo: document.getElementById('tarTipo').value.trim().toUpperCase(),
+            precio_hora: parseFloat(document.getElementById('tarHora').value),
+            precio_dia_max: diaVal ? parseFloat(diaVal) : null,
+            estado: document.getElementById('tarEstado').value
+          })
+        });
+        showGlobalAlert(res.mensaje);
+        e.target.reset();
+        cargarTarifas();
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    });
+
+    document.getElementById('reporteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const desde = document.getElementById('repDesde').value;
+        const hasta = document.getElementById('repHasta').value;
+        const filas = await apiFetch(`/api/reportes?desde=${desde}&hasta=${hasta}`);
+
+        let sumVeh = 0;
+        let sumTot = 0;
+        const tbody = document.getElementById('reportesBody');
+        tbody.innerHTML = filas.map(f => {
+          sumVeh += Number(f.vehiculos);
+          sumTot += Number(f.total);
+          return `
+            <tr>
+              <td>${f.fecha}</td>
+              <td>${f.vehiculos}</td>
+              <td>${Number(f.total).toFixed(2)}</td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="3">No hay registros finalizados en ese rango</td></tr>';
+
+        document.getElementById('kpiVehiculos').textContent = sumVeh;
+        document.getElementById('kpiTotal').textContent = sumTot.toFixed(2);
+      } catch (err) {
+        showGlobalAlert(err.message, true);
+      }
+    });
+
+    actualizarUI();
+  </script>
 </body>
 </html>
