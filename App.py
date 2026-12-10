@@ -28,32 +28,31 @@ jwt = JWTManager(app)
 
 @app.route('/')
 def inicio():
-    return render_template('inicio.html')
+    return render_template('index.html')
 
 @app.route('/login')
 def vista_login():
-    return render_template('login.html')
+    return render_template('templates_divididos/templates/login.html')
 
 @app.route('/registros')
 def vista_registros():
-    return render_template('registros.html')
+    return render_template('templates_divididos/templates/registros.html')
 
 @app.route('/vehiculos')
 def vista_vehiculos():
-    return render_template('vehiculos.html')
+    return render_template('templates_divididos/templates/vehiculos.html')
 
 @app.route('/espacios')
 def vista_espacios():
-    return render_template('espacios.html')
+    return render_template('templates_divididos/templates/espacios.html')
 
 @app.route('/tarifas')
 def vista_tarifas():
-    return render_template('tarifas.html')
+    return render_template('templates_divididos/templates/tarifas.html')
 
 @app.route('/reportes')
 def vista_reportes():
-    return render_template('reportes.html')
-
+    return render_template('templates_divididos/templates/reportes.html')
 
 # ==================== API REST ====================
 
